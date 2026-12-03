@@ -1,0 +1,47 @@
+# 단계 7: 규칙별 테스트 (캡처: images/11~15, hitcnt: images/10)
+# ACL 적용 전/후 telnet 비교: images/08, images/09
+# 사전 준비: R1/R2/R3/NIP 에 line vty 0 4 + password + login (03 단계) 완료
+
+# ---- Rule 1: DNS -> Attacker-A ICMP 차단 (inside) ----
+DNS> ping 10.10.10.2
+# 10.10.10.2 icmp_seq=1..5 timeout                           <- 차단
+HIDS-OSSEC> ping 10.10.10.2
+# icmp_seq=1 timeout, icmp_seq=2..5 ttl=61 time=33~77 ms      <- 비교대상: 정상(첫 1회는 ARP 지연)
+
+# ---- Rule 2: R3 -> R1 telnet 허용 (outside) ----
+R3#telnet 192.168.1.1
+# Trying 192.168.1.1 ... Open
+# User Access Verification
+# Password:
+# R1>                                                          <- 허용
+NIP#telnet 192.168.1.1
+# Trying 192.168.1.1 ...
+# % Connection timed out; remote host not responding          <- 비교대상: 허용 규칙에 없어 기본정책(저->고)으로 차단
+
+# ---- Rule 3: R2 -> R3 telnet 차단 (dmz) ----
+R2#telnet 10.10.10.202
+# Trying 10.10.10.202 ...
+# % Connection refused by remote host                          <- 차단
+
+# ---- Rule 4: Attacker-A -> pfSense ICMP 차단 (outside) ----
+Attacker-A> ping 192.168.20.1
+# icmp_seq=1..5 timeout                                        <- 차단
+Attacker-C> ping 192.168.20.1
+# icmp_seq=1,2 timeout, icmp_seq=3..5 ttl=61 time=48~49 ms     <- 비교대상: 정상
+
+# ---- Rule 5: DNS -> R2(dmz 인터페이스 192.168.2.1) ICMP 차단 (inside) ----
+DNS> ping 192.168.2.1
+# icmp_seq=1..5 timeout                                        <- 차단
+DNS> ping 192.168.20.2
+# icmp_seq=1,2 timeout, icmp_seq=3..5 ttl=62 time=34~46 ms     <- 동일 세션 PC7 은 정상 (host 단위 매칭)
+
+# ---- hitcnt 확인 (테스트 후) ----
+ciscoasa# show access-list
+# INSIDE-IN  line 1 deny icmp 192.168.10.1 -> 10.10.10.2                (hitcnt=5)
+# INSIDE-IN  line 2 deny icmp 192.168.10.1 -> 192.168.2.1               (hitcnt=5)
+# INSIDE-IN  line 3 permit ip any any                                   (hitcnt=20)
+# DMZ-IN     line 1 deny tcp 192.168.2.1 -> 10.10.10.202 eq telnet      (hitcnt=1)
+# DMZ-IN     line 2 permit ip any any                                   (hitcnt=20)
+# OUTSIDE-IN line 1 permit tcp 10.10.10.202 -> 192.168.1.1 eq telnet    (hitcnt=2)
+# OUTSIDE-IN line 2 deny icmp 10.10.10.2 -> 192.168.20.1                (hitcnt=8)
+# OUTSIDE-IN line 3 permit icmp any any                                 (hitcnt=18)

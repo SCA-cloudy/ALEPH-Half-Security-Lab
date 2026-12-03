@@ -1,0 +1,17 @@
+! ESW1 (NM-16ESW) - R3(f0/1) 와 연결, Kali-attacker 연결
+vlan 10
+ name Network
+ exit
+vlan 20
+ name System
+ exit
+vlan 30
+ name Pentest
+ exit
+interface f1/0
+ switchport mode trunk
+interface f1/1
+ switchport mode trunk
+interface f1/2
+ switchport mode access
+ switchport access vlan 10

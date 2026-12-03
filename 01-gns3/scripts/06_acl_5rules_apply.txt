@@ -1,0 +1,29 @@
+# 단계 6: Extended ACL 5개 규칙 적용
+ciscoasa(config)# access-list INSIDE-IN extended deny icmp host 192.168.10.1 host 10.10.10.2
+ciscoasa(config)# access-list INSIDE-IN extended deny icmp host 192.168.10.1 host 192.168.2.1
+ciscoasa(config)# access-list INSIDE-IN extended permit ip any any
+ciscoasa(config)# access-group INSIDE-IN in interface inside
+ciscoasa(config)# access-list DMZ-IN extended deny tcp host 192.168.2.1 host 10.10.10.202 eq 23
+ciscoasa(config)# access-list DMZ-IN extended permit ip any any
+ciscoasa(config)# access-group DMZ-IN in interface dmz
+ciscoasa(config)# access-list OUTSIDE-IN extended permit tcp host 10.10.10.202 host 192.168.1.1 eq 23
+ciscoasa(config)# access-list OUTSIDE-IN extended deny icmp host 10.10.10.2 host 192.168.20.1
+ciscoasa(config)# access-list OUTSIDE-IN extended permit icmp any any
+ciscoasa(config)# access-group OUTSIDE-IN in interface outside
+
+ciscoasa# show running-config access-group
+# access-group INSIDE-IN in interface inside
+# access-group DMZ-IN in interface dmz
+# access-group OUTSIDE-IN in interface outside
+ciscoasa# show access-list
+# access-list INSIDE-IN; 3 elements; name hash: 0xf1656621
+# access-list INSIDE-IN line 1 extended deny icmp host 192.168.10.1 host 10.10.10.2 (hitcnt=0) 0x9ed87c74
+# access-list INSIDE-IN line 2 extended deny icmp host 192.168.10.1 host 192.168.2.1 (hitcnt=0) 0x98692a2c
+# access-list INSIDE-IN line 3 extended permit ip any any (hitcnt=0) 0xece2599d
+# access-list DMZ-IN; 2 elements; name hash: 0x33999acc
+# access-list DMZ-IN line 1 extended deny tcp host 192.168.2.1 host 10.10.10.202 eq telnet (hitcnt=0) 0x66387a19
+# access-list DMZ-IN line 2 extended permit ip any any (hitcnt=0) 0x6a3d816a
+# access-list OUTSIDE-IN; 3 elements; name hash: 0x9ccc1a31
+# access-list OUTSIDE-IN line 1 extended permit tcp host 10.10.10.202 host 192.168.1.1 eq telnet (hitcnt=0) 0xe4fa3aaa
+# access-list OUTSIDE-IN line 2 extended deny icmp host 10.10.10.2 host 192.168.20.1 (hitcnt=0) 0xfa6141e1
+# access-list OUTSIDE-IN line 3 extended permit icmp any any (hitcnt=0) 0x2d9fa831

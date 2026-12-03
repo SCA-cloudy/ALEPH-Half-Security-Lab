@@ -1,0 +1,42 @@
+# 단계 5: ACL 적용 전 라우팅/연결성 검증 (3개 인터페이스 임시 permit icmp any any)
+ciscoasa(config)# access-list INSIDE-IN extended permit icmp any any
+ciscoasa(config)# access-group INSIDE-IN in interface inside
+ciscoasa(config)# access-list DMZ-IN extended permit icmp any any
+ciscoasa(config)# access-group DMZ-IN in interface dmz
+ciscoasa(config)# access-list OUTSIDE-IN extended permit icmp any any
+ciscoasa(config)# access-group OUTSIDE-IN in interface outside
+ciscoasa# show access-list
+# access-list INSIDE-IN line 1 extended permit icmp any any (hitcnt=0)
+# access-list DMZ-IN line 1 extended permit icmp any any (hitcnt=0)
+# access-list OUTSIDE-IN line 1 extended permit icmp any any (hitcnt=0)
+
+# DNS(192.168.10.1) 에서 전 구간 ping  (images/07_baseline_ping_test_dns.jpg)
+DNS> ping 192.168.10.2
+# 84 bytes from 192.168.10.2 icmp_seq=1 ttl=64 time=0.435 ms
+DNS> ping 192.168.1.1
+# 84 bytes from 192.168.1.1 icmp_seq=1 ttl=255 time=20.074 ms
+DNS> ping 192.168.2.1
+# 84 bytes from 192.168.2.1 icmp_seq=1 ttl=254 time=56.564 ms
+DNS> ping 192.168.20.1
+# 192.168.20.1 icmp_seq=1 timeout / icmp_seq=2 timeout / icmp_seq=3 ttl=62 time=51.493 ms   (초기 ARP 지연)
+DNS> ping 192.168.3.2
+# 84 bytes from 192.168.3.2 icmp_seq=1 ttl=254 time=63.265 ms
+DNS> ping 10.10.10.202
+# 84 bytes from 10.10.10.202 icmp_seq=1 ttl=253 time=86.998 ms
+DNS> ping 10.10.10.1
+# timeout, timeout, icmp_seq=3 ttl=61 time=51.445 ms
+DNS> ping 10.10.10.71
+# timeout, timeout, icmp_seq=3 ttl=61 time=51.237 ms
+DNS> ping 10.10.10.131
+# timeout, timeout, icmp_seq=3 ttl=61 time=51.418 ms
+
+# 검증 후 임시 규칙 삭제
+ciscoasa(config)# no access-group INSIDE-IN in interface inside
+ciscoasa(config)# no access-group DMZ-IN in interface dmz
+ciscoasa(config)# no access-group OUTSIDE-IN in interface outside
+ciscoasa(config)# no access-list INSIDE-IN extended permit icmp any any
+ciscoasa(config)# no access-list DMZ-IN extended permit icmp any any
+ciscoasa(config)# no access-list OUTSIDE-IN extended permit icmp any any
+ciscoasa(config)# show access-list
+# access-list cached ACL log flows: total 0, denied 0 (deny-flow-max 4096)
+#             alert-interval 300

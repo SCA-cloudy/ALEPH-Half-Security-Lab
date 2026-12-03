@@ -1,0 +1,89 @@
+# 단계 2: 스위치(NM-16ESW) VLAN / 트렁크 / 액세스 포트 설정
+# 주의: NM-16ESW 는 f0/x = 라우터 전용 L3 포트, f1/x = 실제 L2 스위치 포트.
+#       VLAN 확인은 'show vlan' 이 아니라 'show vlan-switch'.
+ESW1(config)#vlan 10
+ESW1(config-vlan)#name Network
+ESW1(config-vlan)#exit
+ESW1(config)#vlan 20
+ESW1(config-vlan)#name System
+ESW1(config-vlan)#exit
+ESW1(config)#vlan 30
+ESW1(config-vlan)#name Pentest
+ESW1(config-vlan)#exit
+ESW1(config)#int f1/0
+ESW1(config-if)#switchport mode trunk
+ESW1(config-if)#exit
+ESW1(config)#int f1/1
+ESW1(config-if)#switchport mode trunk
+ESW1(config-if)#exit
+ESW1(config)#int f1/2
+ESW1(config-if)#switchport mode access
+ESW1(config-if)#switchport access vlan 10
+ESW1#show vlan-switch
+# VLAN Name                             Status    Ports
+# ---- -------------------------------- --------- -------------------------------
+# 1    default                          active    Fa1/1, Fa1/3, Fa1/4, Fa1/5
+#                                                 Fa1/6, Fa1/7, Fa1/8, Fa1/9
+#                                                 Fa1/10, Fa1/11, Fa1/12, Fa1/13
+#                                                 Fa1/14, Fa1/15
+# 10   Network                          active    Fa1/2
+# 20   System                           active
+# 30   Pentest                          active
+
+ESW2(config)#vlan 10
+ESW2(config-vlan)#name Network
+ESW2(config-vlan)#exit
+ESW2(config)#vlan 20
+ESW2(config-vlan)#name System
+ESW2(config-vlan)#exit
+ESW2(config)#vlan 30
+ESW2(config-vlan)#name Pentest
+ESW2(config-vlan)#exit
+ESW2(config)#int f1/0
+ESW2(config-if)#switchport mode trunk
+ESW2(config-if)#exit
+ESW2(config)#int f1/1
+ESW2(config-if)#switchport mode trunk
+ESW2(config-if)#exit
+ESW2(config)#int f1/2
+ESW2(config-if)#switchport mode access
+ESW2(config-if)#switchport access vlan 20
+ESW2(config-if)#exit
+ESW2(config)#int f1/3
+ESW2(config-if)#switchport mode access
+ESW2(config-if)#switchport access vlan 30
+ESW2(config-if)#exit
+ESW2(config)#do show vlan-switch
+# 1    default                          active    Fa1/4 ... Fa1/15
+# 10   Network                          active
+# 20   System                           active    Fa1/2
+# 30   Pentest                          active    Fa1/3
+
+ESW3(config)#vlan 10
+ESW3(config-vlan)#name Network
+ESW3(config-vlan)#exit
+ESW3(config)#vlan 20
+ESW3(config-vlan)#name System
+ESW3(config-vlan)#exit
+ESW3(config)#vlan 30
+ESW3(config-vlan)#name Pentest
+ESW3(config-vlan)#exit
+ESW3(config)#int f1/0
+ESW3(config-if)#switchport mode trunk
+ESW3(config-if)#exit
+ESW3(config)#int f1/2
+ESW3(config-if)#switchport mode access
+ESW3(config-if)#switchport access vlan 10
+ESW3(config-if)#exit
+ESW3(config)#int f1/3
+ESW3(config-if)#switchport mode access
+ESW3(config-if)#switchport access vlan 30
+ESW3(config-if)#exit
+ESW3(config)#do show vlan-switch
+# 1    default                          active    Fa1/1, Fa1/4 ... Fa1/15
+# 10   Network                          active    Fa1/2
+# 20   System                           active
+# 30   Pentest                          active    Fa1/3
+
+# 트렁크 상태는 포트별로 개별 확인해야 함
+ESW2(config)#do show int f1/0 trunk

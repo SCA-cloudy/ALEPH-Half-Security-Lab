@@ -1,0 +1,35 @@
+# 단계 4: ASAv-FW 인터페이스, 보안 레벨, OSPF
+ciscoasa> enable
+ciscoasa(config)# int gi 0/0
+ciscoasa(config-if)# ip address 192.168.1.2 255.255.255.0
+ciscoasa(config-if)# no shutdown
+ciscoasa(config-if)# nameif inside        # security-level 은 100 이 기본값으로 자동 부여
+ciscoasa(config-if)# exit
+ciscoasa(config)# int gi 0/1
+ciscoasa(config-if)# ip address 192.168.2.2 255.255.255.0
+ciscoasa(config-if)# no shutdown
+ciscoasa(config-if)# nameif dmz
+ciscoasa(config-if)# security-level 50
+ciscoasa(config-if)# exit
+ciscoasa(config)# int gi 0/2
+ciscoasa(config-if)# ip address 192.168.3.1 255.255.255.0
+ciscoasa(config-if)# no shutdown
+ciscoasa(config-if)# nameif outside       # security-level 은 0 이 기본값
+ciscoasa(config-if)# exit
+ciscoasa(config)# router ospf 1
+ciscoasa(config-router)# network 192.168.1.0 255.255.255.0 area 0
+ciscoasa(config-router)# network 192.168.2.0 255.255.255.0 area 0
+ciscoasa(config-router)# network 192.168.3.0 255.255.255.0 area 0
+ciscoasa(config-router)# log-adj-changes
+ciscoasa(config-router)# exit
+
+# 검증: 라우팅 테이블 (images/04_asav_route_ospf.jpg 요약)
+# O  10.10.10.0   255.255.255.192 [110/84] via 192.168.3.2, outside
+# O  10.10.10.64  255.255.255.192 [110/84] via 192.168.3.2, outside
+# O  10.10.10.128 255.255.255.192 [110/84] via 192.168.3.2, outside
+# O  10.10.10.192 255.255.255.192 [110/74] via 192.168.3.2, outside
+# C  192.168.1.0 ... inside / C 192.168.2.0 ... dmz / C 192.168.3.0 ... outside
+# O  192.168.10.0 255.255.255.0 [110/20] via 192.168.1.1, inside
+# O  192.168.20.0 255.255.255.0 [110/20] via 192.168.2.1, dmz
+ciscoasa# ping 192.168.3.2
+# !!!!!  Success rate is 100 percent (5/5), round-trip min/avg/max = 10/18/20 ms

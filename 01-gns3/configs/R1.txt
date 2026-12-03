@@ -1,0 +1,14 @@
+! R1 (Dynamips IOS Router) - inside 쪽 라우터
+interface f0/0
+ ip address 192.168.10.254 255.255.255.0
+ no shutdown
+interface f0/1
+ ! [대화 기록 기반: 최초 192.168.10.1 로 잘못 입력(서브넷 중복 -> 거부됨) 후 아래 값으로 정정. 정정 명령은 원본 텍스트 로그에 없음]
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+router ospf 1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+line vty 0 4
+ password <PASSWORD>
+ login

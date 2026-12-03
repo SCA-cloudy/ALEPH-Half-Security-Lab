@@ -1,0 +1,8 @@
+# STEP 6 — reset_root 가 존재를 검사하는 트리거 파일 경로 3개
+# (ltrace 의 access() 호출 추적으로 확인한 실제 경로. 난수 이름이라 추측 불가)
+
+/dev/shm/kHgTFI5G
+/dev/shm/Zw7bV9U5
+/tmp/kcM0Wewe
+
+# 3개를 모두 생성(touch)한 뒤 reset_root 실행 → root 비밀번호가 'Earth' 로 초기화됨

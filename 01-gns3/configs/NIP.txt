@@ -1,0 +1,14 @@
+! NIP (Dynamips IOS Router) - ASAv outside <-> R3 사이
+interface f0/1
+ ip address 192.168.3.2 255.255.255.0
+ no shutdown
+interface s0/0
+ ! 원본 로그에 10.10.20.201 로 오타 입력 + '10.10.10.201 이어야 함' 메모가 있어 10.10.10.201 로 정정해 기재
+ ip address 10.10.10.201 255.255.255.192
+ no shutdown
+router ospf 1
+ network 192.168.3.0 0.0.0.255 area 0
+ network 10.10.10.192 0.0.0.63 area 0
+line vty 0 4
+ password <PASSWORD>
+ login

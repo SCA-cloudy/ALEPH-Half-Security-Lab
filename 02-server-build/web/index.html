@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudy Security Lab</title>
+<style>
+/* Cloudy Security Lab - light theme */
+:root {
+  --bg: #ffffff;
+  --band: #f4f6f8;
+  --panel: #ffffff;
+  --line: #e4e8ee;
+  --text: #1d2433;
+  --sub: #4a5568;
+  --muted: #7b8597;
+  --accent: #1aa260;
+  --accent-soft: #e6f6ee;
+  --code-bg: #1e2430;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(20, 30, 50, .06);
+  --mono: "Cascadia Code", Consolas, "D2Coding", "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  line-height: 1.6;
+  font-size: 15px;
+}
+a { color: inherit; text-decoration: none; }
+code { font-family: var(--mono); }
+.wrap { width: min(1180px, 100% - 32px); margin: 0 auto; }
+.muted { color: var(--muted); }
+
+/* header */
+.top { background: #fff; border-top: 4px solid var(--accent); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.top-inner { display: flex; justify-content: space-between; align-items: center; height: 62px; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px;
+  color: #fff; background: linear-gradient(135deg, var(--accent), #2f6fed); }
+.top-sub { color: var(--muted); font-size: 13px; font-family: var(--mono); }
+
+/* hero */
+.hero { padding: 48px 0 40px; background: linear-gradient(180deg, var(--accent-soft), #fff); }
+.eyebrow { display: inline-block; color: var(--accent); font-weight: 700; font-size: 12.5px; letter-spacing: 1.5px;
+  text-transform: uppercase; margin: 0 0 10px; background: #fff; border: 1px solid #bfe7d1; padding: 3px 12px; border-radius: 999px; }
+.hero h1 { font-size: clamp(30px, 5vw, 44px); margin: 0; line-height: 1.2; letter-spacing: -0.5px; }
+
+/* bands */
+.band { padding: 44px 0; }
+.band.gray { background: var(--band); }
+.sec-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+.sec-title { font-size: 22px; font-weight: 800; margin: 0 0 16px; letter-spacing: -0.3px; }
+.sec-desc { color: var(--sub); margin: -8px 0 18px; font-size: 14px; }
+
+/* badge */
+.badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 999px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+/* networks */
+.net-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.net { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.net-name { color: var(--accent); font-weight: 700; font-size: 13px; }
+.net-cidr { display: block; font-size: 18px; font-weight: 600; color: var(--text); margin: 4px 0 6px; }
+.net p { margin: 0; color: var(--sub); font-size: 13px; }
+
+/* cards - pastel */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.card { background: color-mix(in srgb, var(--c) 7%, #fff); border: 1px solid color-mix(in srgb, var(--c) 18%, #fff);
+  border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 4px;
+  transition: transform .15s, box-shadow .15s, border-color .15s; }
+.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, #fff);
+  box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--c) 45%, transparent); }
+.card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.card .badge { background: #fff; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(26,162,96,.15); }
+.card h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.role { color: var(--sub); font-size: 13px; margin: 0; }
+.ip { font-size: 17px; font-weight: 600; color: var(--c); margin-top: 8px; }
+.host { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.summary { font-size: 13.5px; color: var(--sub); margin: 10px 0 12px; flex: 1; }
+.more { font-size: 13px; color: var(--c); font-weight: 700; }
+
+/* flows */
+.flows { display: grid; gap: 12px; }
+.flow { display: grid; grid-template-columns: 210px 1fr 210px; align-items: center; gap: 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.node { background: color-mix(in srgb, var(--c) 8%, #fff); border-radius: 10px; border-left: 4px solid var(--c); padding: 9px 13px; display: flex; flex-direction: column; }
+.node b { font-size: 15px; }
+.node code { color: var(--sub); font-size: 12.5px; }
+.arrow { display: grid; grid-template-rows: auto 10px auto; text-align: center; }
+.arrow .agent { font-size: 13px; font-weight: 700; color: var(--accent); }
+.arrow .line { position: relative; height: 2px; margin: 4px 6px; align-self: center; background: linear-gradient(90deg, #cfd6df, var(--accent)); }
+.arrow .line::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: var(--accent); }
+.arrow .purpose { font-size: 12.5px; color: var(--muted); }
+
+/* detail */
+.detail-hero { padding: 34px 0 26px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, #fff), #fff); border-bottom: 1px solid var(--line); }
+.back { display: inline-block; color: var(--sub); font-size: 14px; margin-bottom: 14px; }
+.back:hover { color: var(--accent); }
+.detail-hero .badge { margin-left: 10px; vertical-align: middle; background: #fff; border: 1px solid color-mix(in srgb, var(--c) 30%, #fff); }
+.detail-hero h1 { font-size: clamp(30px, 5vw, 40px); margin: 8px 0 0; font-weight: 800; }
+.role.big { font-size: 16px; }
+.id-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.ip.big { font-size: 22px; margin: 0; }
+.host-chip { background: #fff; border: 1px solid var(--line); padding: 3px 10px; border-radius: 8px; font-size: 13px; }
+.access { color: var(--sub); font-size: 13.5px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.tabs a { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--sub); }
+.tabs a:hover { color: var(--c); border-color: var(--c); }
+.tabs a.on { color: #fff; background: var(--c); border-color: var(--c); font-weight: 700; }
+
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; margin-top: 20px; margin-bottom: 48px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.panel-title { font-size: 17px; font-weight: 800; margin: 0 0 12px; }
+.desc { margin: 0; color: var(--sub); }
+
+.cfg { margin-bottom: 22px; }
+.cfg:last-child { margin-bottom: 0; }
+.cfg-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cfg-no { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; flex: none; }
+.cfg-title { font-weight: 700; font-size: 14.5px; }
+.lang { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--band); padding: 1px 8px; border-radius: 6px; }
+.code { margin: 0; background: var(--code-bg); border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+  font-size: 13px; line-height: 1.65; color: #c8f7d8; }
+.code::before { content: "● ● ●"; display: block; color: #4a5468; font-size: 10px; letter-spacing: 2px; margin-bottom: 8px; }
+.cfg-note { margin: 8px 0 0; font-size: 13px; color: var(--sub); background: var(--band); border-radius: 8px; padding: 8px 12px; }
+
+.facts { display: grid; grid-template-columns: 96px 1fr; gap: 9px 12px; margin: 0; font-size: 13.5px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; word-break: keep-all; }
+.facts code { color: var(--accent); font-weight: 600; }
+
+.rel { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 14px; }
+.rel li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rel a { font-weight: 700; }
+.rel a:hover { color: var(--accent); }
+.rel code { color: var(--muted); font-size: 12px; }
+.rel small { width: 100%; color: var(--sub); font-size: 12.5px; }
+.dir { font-size: 11.5px; padding: 1px 8px; border-radius: 6px; font-weight: 700; }
+.dir.out { background: #e8f1fd; color: #2f6fed; }
+.dir.in { background: var(--accent-soft); color: var(--accent); }
+
+/* footer */
+.foot { background: var(--band); border-top: 1px solid var(--line); padding: 22px 0; color: var(--muted); font-size: 13px; }
+.foot .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+/* responsive */
+@media (max-width: 1000px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .net-grid { grid-template-columns: repeat(2, 1fr); }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .cards, .net-grid { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .arrow .line { display: none; }
+  .top-sub { display: none; }
+}
+
+/* single-file pages */
+.page { display: none; scroll-margin-top: 70px; }
+.page:target { display: block; }
+body:has(.page:target) #home { display: none; }
+html { scroll-behavior: auto; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#home">
+      <span class="brand-mark">◆</span>
+      <span>Cloudy Security Lab</span>
+    </a>
+    <span class="top-sub">web-db · 192.168.16.90 · Apache2</span>
+  </div>
+</header>
+<main>
+<div id="home">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Full-Security Labs · Server Build Report</p>
+      <h1>Cloudy Security Lab</h1>
+    </div>
+  </section>
+
+  <section class="band gray"><div class="wrap">
+    <h2 class="sec-title">네트워크 구성</h2>
+    <div class="net-grid">
+            <div class="net">
+        <span class="net-name">실습 네트워크</span>
+        <code class="net-cidr">192.168.16.0/24</code>
+        <p>모든 서버가 브리지 어댑터로 연결된 대역 (게이트웨이 192.168.16.1)</p>
+      </div>
+            <div class="net">
+        <span class="net-name">VPN 터널</span>
+        <code class="net-cidr">172.16.0.0/24</code>
+        <p>pfSense OpenVPN 접속자에게 할당되는 가상 대역</p>
+      </div>
+            <div class="net">
+        <span class="net-name">pfSense LAN</span>
+        <code class="net-cidr">10.10.10.0/24</code>
+        <p>pfSense 내부 네트워크 (VirtualBox 내부 네트워크)</p>
+      </div>
+            <div class="net">
+        <span class="net-name">내부 도메인</span>
+        <code class="net-cidr">cloudy.internal</code>
+        <p>DNS 서버(bind9)가 관리하는 내부 전용 도메인</p>
+      </div>
+          </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-title">서버 목록</h2>
+      <div class="legend">
+                  <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+                  <span class="badge" style="--c: #2f6fed">모니터링</span>
+                  <span class="badge" style="--c: #1aa260">서비스</span>
+                  <span class="badge" style="--c: #c98a00">네트워크 · VPN</span>
+              </div>
+    </div>
+
+    <div class="cards">
+            <a class="card" href="#wazuh" style="--c: #e8613c">
+        <div class="card-top">
+          <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>Wazuh</h3>
+        <p class="role">SIEM / XDR</p>
+        <code class="ip">192.168.16.102</code>
+        <span class="host">wazuh.cloudy.internal</span>        <p class="summary">에이전트가 보낸 로그를 모아 분석하고 위협을 탐지하는 통합 보안관제 플랫폼</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#ossec" style="--c: #e8613c">
+        <div class="card-top">
+          <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>OSSEC</h3>
+        <p class="role">HIDS (호스트 기반 침입 탐지)</p>
+        <code class="ip">192.168.16.162</code>
+        <span class="host">ossec.cloudy.internal</span>        <p class="summary">서버 내부의 로그인 실패, 중요 파일 변경을 감시하는 호스트 침입 탐지 시스템</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#snort" style="--c: #e8613c">
+        <div class="card-top">
+          <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>Snort</h3>
+        <p class="role">NIDS (네트워크 침입 탐지)</p>
+        <code class="ip">192.168.16.147</code>
+                <p class="summary">네트워크로 들어오는 패킷을 룰과 비교해 공격 트래픽을 탐지하는 IDS</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#zabbix" style="--c: #2f6fed">
+        <div class="card-top">
+          <span class="badge" style="--c: #2f6fed">모니터링</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>Zabbix</h3>
+        <p class="role">NMS (네트워크·시스템 모니터링)</p>
+        <code class="ip">192.168.16.163</code>
+        <span class="host">zabbix.cloudy.internal</span>        <p class="summary">서버의 CPU, 메모리, 디스크, 네트워크 상태를 주기적으로 수집해 보여 주는 모니터링 시스템</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#pmm" style="--c: #2f6fed">
+        <div class="card-top">
+          <span class="badge" style="--c: #2f6fed">모니터링</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>PMM</h3>
+        <p class="role">DB 모니터링</p>
+        <code class="ip">192.168.16.106</code>
+        <span class="host">pmm.cloudy.internal</span>        <p class="summary">데이터베이스의 쿼리량, 접속 수, 성능 지표를 수집해 보여 주는 DB 전용 모니터링 도구</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#web-db" style="--c: #1aa260">
+        <div class="card-top">
+          <span class="badge" style="--c: #1aa260">서비스</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>web-db</h3>
+        <p class="role">웹 + DB 서버 (Victim)</p>
+        <code class="ip">192.168.16.90</code>
+        <span class="host">web.cloudy.internal</span>        <p class="summary">Apache 웹 서버와 MariaDB를 운영하는 서비스 서버. 지금 보고 있는 이 사이트가 동작하는 곳</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#dns" style="--c: #1aa260">
+        <div class="card-top">
+          <span class="badge" style="--c: #1aa260">서비스</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>DNS</h3>
+        <p class="role">DNS 서버 (bind9)</p>
+        <code class="ip">192.168.16.155</code>
+        <span class="host">dns.cloudy.internal</span>        <p class="summary">cloudy.internal 도메인을 관리해 서버 이름을 IP로 바꿔 주는 내부 전화번호부</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+            <a class="card" href="#pfsense" style="--c: #c98a00">
+        <div class="card-top">
+          <span class="badge" style="--c: #c98a00">네트워크 · VPN</span>
+          <span class="dot" title="구축 완료"></span>
+        </div>
+        <h3>pfSense</h3>
+        <p class="role">방화벽 / Remote Access VPN</p>
+        <code class="ip">192.168.16.11</code>
+                <p class="summary">외부 사용자가 OpenVPN으로 안전하게 내부 서버 대역에 접속하게 해 주는 VPN 게이트웨이</p>
+        <span class="more">상세 보기 →</span>
+      </a>
+          </div>
+  </div></section>
+
+  <section class="band gray"><div class="wrap">
+    <h2 class="sec-title">에이전트 연결 관계</h2>
+    <p class="sec-desc">감시 대상 서버에 설치된 에이전트가 수집 서버로 데이터를 보냅니다.</p>
+    <div class="flows">
+            <div class="flow">
+        <a class="node" href="#web-db" style="--c: #1aa260">
+          <b>web-db</b><code>192.168.16.90</code>
+        </a>
+        <div class="arrow">
+          <span class="agent">Wazuh agent</span>
+          <span class="line"></span>
+          <span class="purpose">보안 로그 · 위협 탐지</span>
+        </div>
+        <a class="node" href="#wazuh" style="--c: #e8613c">
+          <b>Wazuh</b><code>192.168.16.102</code>
+        </a>
+      </div>
+            <div class="flow">
+        <a class="node" href="#web-db" style="--c: #1aa260">
+          <b>web-db</b><code>192.168.16.90</code>
+        </a>
+        <div class="arrow">
+          <span class="agent">PMM client</span>
+          <span class="line"></span>
+          <span class="purpose">MariaDB 성능 모니터링</span>
+        </div>
+        <a class="node" href="#pmm" style="--c: #2f6fed">
+          <b>PMM</b><code>192.168.16.106</code>
+        </a>
+      </div>
+            <div class="flow">
+        <a class="node" href="#dns" style="--c: #1aa260">
+          <b>DNS</b><code>192.168.16.155</code>
+        </a>
+        <div class="arrow">
+          <span class="agent">OSSEC agent</span>
+          <span class="line"></span>
+          <span class="purpose">로그인 실패 · 파일 변경 탐지</span>
+        </div>
+        <a class="node" href="#ossec" style="--c: #e8613c">
+          <b>OSSEC</b><code>192.168.16.162</code>
+        </a>
+      </div>
+            <div class="flow">
+        <a class="node" href="#dns" style="--c: #1aa260">
+          <b>DNS</b><code>192.168.16.155</code>
+        </a>
+        <div class="arrow">
+          <span class="agent">Zabbix agent2</span>
+          <span class="line"></span>
+          <span class="purpose">CPU · 메모리 · 디스크 상태</span>
+        </div>
+        <a class="node" href="#zabbix" style="--c: #2f6fed">
+          <b>Zabbix</b><code>192.168.16.163</code>
+        </a>
+      </div>
+          </div>
+  </div></section>
+</div>
+<div class="page" id="wazuh">
+  <section class="detail-hero" style="--c: #e8613c">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+      <h1>Wazuh</h1>
+      <p class="role big">SIEM / XDR</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.102</code>
+        <code class="host-chip">wazuh.cloudy.internal</code>        <span class="access">접속 : https://192.168.16.102</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="on" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">Wazuh는 서버에 설치된 에이전트로부터 시스템 로그, 파일 변경, 취약점 정보를 수집해 룰과 비교하고, 위협을 대시보드에서 한눈에 보여 주는 SIEM/XDR 솔루션입니다. 이 실습에서는 매니저·인덱서·대시보드를 한 대에 설치(올인원)하고, web-db 서버를 에이전트로 등록해 관제합니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">설치 (설치 어시스턴트)</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>curl -sO https://packages.wazuh.com/4.9/wazuh-install.sh &amp;&amp; sudo bash ./wazuh-install.sh -a</code></pre>
+          <p class="cfg-note">-a : 매니저 + 인덱서 + 대시보드를 한 서버에 모두 설치. 파이프(|) 대신 &amp;&amp;를 사용해 다운로드 완료 후 실행되도록 수정</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">서비스 상태 확인</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>sudo systemctl status wazuh-manager wazuh-indexer wazuh-dashboard</code></pre>
+          <p class="cfg-note">세 서비스 모두 active (running) 확인</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">에이전트 설치 (web-db에서 실행)</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>wget https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.9.2-1_amd64.deb &amp;&amp; \
+sudo WAZUH_MANAGER=&#039;192.168.16.102&#039; WAZUH_AGENT_NAME=&#039;ubuntu-WEBdb-agent&#039; \
+     dpkg -i ./wazuh-agent_4.9.2-1_amd64.deb
+sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent</code></pre>
+          <p class="cfg-note">대시보드 Deploy new agent 메뉴에서 생성된 명령. WAZUH_MANAGER에 서버 IP를 지정</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.102</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 8GB / CPU 4 / Disk 50GB</dd>
+                      <dt>버전</dt><dd>Wazuh 4.9.2 (All-in-one)</dd>
+                      <dt>구성 요소</dt><dd>wazuh-manager, wazuh-indexer, wazuh-dashboard, filebeat</dd>
+                      <dt>사용 포트</dt><dd>443 (대시보드), 1514/1515 (에이전트 통신·등록), 55000 (API)</dd>
+                      <dt>관제 대상</dt><dd>web-db (ubuntu-WEBdb-agent, ID 001)</dd>
+                  </dl>
+      </section>
+
+            <section class="panel">
+        <h2 class="panel-title">연결 관계</h2>
+        <ul class="rel">
+                                <li><span class="dir in">← 받음</span> <a href="#web-db">web-db</a> <code>192.168.16.90</code><small>Wazuh agent · 보안 로그 · 위협 탐지</small></li>
+                  </ul>
+      </section>
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="ossec">
+  <section class="detail-hero" style="--c: #e8613c">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+      <h1>OSSEC</h1>
+      <p class="role big">HIDS (호스트 기반 침입 탐지)</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.162</code>
+        <code class="host-chip">ossec.cloudy.internal</code>        <span class="access">접속 : CLI (/var/ossec/logs/alerts/alerts.log)</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="on" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">OSSEC는 네트워크가 아닌 서버 &#039;안쪽&#039;을 감시하는 HIDS입니다. 에이전트가 auth.log 같은 시스템 로그와 중요 파일의 해시값을 서버로 보내고, 서버가 룰과 비교해 경고(alert)를 남깁니다. Wazuh 에이전트와 같은 경로(/var/ossec)를 사용해 충돌하므로, 에이전트는 Wazuh가 없는 DNS 서버에 설치했습니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">서버 설정 /var/ossec/etc/ossec.conf (수정 부분)</span>
+            <span class="lang">xml</span>
+          </div>
+          <pre class="code"><code>&lt;email_notification&gt;no&lt;/email_notification&gt;
+
+&lt;remote&gt;
+  &lt;connection&gt;secure&lt;/connection&gt;
+  &lt;allowed-ips&gt;192.168.16.0/24&lt;/allowed-ips&gt;
+&lt;/remote&gt;</code></pre>
+          <p class="cfg-note">메일 서버가 없으므로 메일 알림 끄기 / 192.168.16.x 대역 에이전트만 접속 허용</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">에이전트 설정 (dns 서버) /var/ossec/etc/ossec.conf</span>
+            <span class="lang">xml</span>
+          </div>
+          <pre class="code"><code>&lt;client&gt;
+  &lt;server-ip&gt;192.168.16.162&lt;/server-ip&gt;
+&lt;/client&gt;</code></pre>
+          <p class="cfg-note">로그를 보낼 OSSEC 서버 주소 지정</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">에이전트 등록 · 실행</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code># 서버 : 에이전트 추가(A) 후 키 추출(E)
+sudo /var/ossec/bin/manage_agents
+# 에이전트 : 서버에서 받은 키 가져오기(I)
+sudo /var/ossec/bin/manage_agents
+# 서버 / 에이전트 시작
+sudo /var/ossec/bin/ossec-control start
+sudo /var/ossec/bin/agent_control -l</code></pre>
+          <p class="cfg-note">에이전트 인증 키는 보안상 이 페이지에 표시하지 않음</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.162</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 2GB / CPU 1 / Disk 20GB</dd>
+                      <dt>버전</dt><dd>OSSEC HIDS 4.1.0 (Atomicorp 저장소)</dd>
+                      <dt>통신 방식</dt><dd>secure (에이전트 키 기반 암호화), UDP 1514</dd>
+                      <dt>허용 대역</dt><dd>192.168.16.0/24</dd>
+                      <dt>관제 대상</dt><dd>dns (ID 001, 192.168.16.155)</dd>
+                  </dl>
+      </section>
+
+            <section class="panel">
+        <h2 class="panel-title">연결 관계</h2>
+        <ul class="rel">
+                                <li><span class="dir in">← 받음</span> <a href="#dns">DNS</a> <code>192.168.16.155</code><small>OSSEC agent · 로그인 실패 · 파일 변경 탐지</small></li>
+                  </ul>
+      </section>
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="snort">
+  <section class="detail-hero" style="--c: #e8613c">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #e8613c">탐지 · 보안</span>
+      <h1>Snort</h1>
+      <p class="role big">NIDS (네트워크 침입 탐지)</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.147</code>
+                <span class="access">접속 : CLI (alert_fast 실시간 출력)</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="on" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">Snort는 네트워크 카드로 들어오는 패킷을 실시간으로 검사해 룰에 맞는 트래픽이 보이면 경고를 남기는 NIDS입니다. 소스 코드로 직접 빌드(libdaq → gperftools → Snort3)했으며, 직접 작성한 룰 3개로 Kali(192.168.16.53)의 공격을 탐지하는 것을 검증했습니다. IDS 용도이므로 차단(drop) 대신 경고(alert)만 남깁니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">룰 파일 /usr/local/etc/snort/rules/local.rules</span>
+            <span class="lang">rules</span>
+          </div>
+          <pre class="code"><code>alert icmp 192.168.16.53 any -&gt; 192.168.16.147 any (msg:&quot;ICMP DDoS Attack&quot;; sid:1000001; rev:2;)
+alert tcp 192.168.16.53 any -&gt; 192.168.16.147 22 (msg:&quot;SSH Access Attempt&quot;; sid:1000002; rev:2;)
+alert tcp 192.168.16.53 any -&gt; 192.168.16.147 80 (msg:&quot;Web Hack&quot;; sid:1000003; rev:2;)</code></pre>
+          <p class="cfg-note">① ICMP(ping) 탐지 ② SSH(22) 접속 탐지 ③ HTTP(80) 웹 접속 탐지. 처음엔 any → $HOME_NET으로 작성했으나 PuTTY 접속(148)과 ping 응답까지 잡혀 출발지/목적지를 Kali → Snort로 한정하고 rev:2로 수정</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">설정 파일 /usr/local/etc/snort/snort.lua (수정 부분)</span>
+            <span class="lang">lua</span>
+          </div>
+          <pre class="code"><code>HOME_NET = &#039;192.168.16.0/24&#039;
+EXTERNAL_NET = &#039;!$HOME_NET&#039;
+
+ips =
+{
+    variables = default_variables,
+    rules = [[
+        include /usr/local/etc/snort/rules/local.rules
+    ]]
+}</code></pre>
+          <p class="cfg-note">보호할 네트워크 지정 및 직접 작성한 룰 파일 연결</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">NIC 설정 서비스 /etc/systemd/system/snort3-nic.service</span>
+            <span class="lang">ini</span>
+          </div>
+          <pre class="code"><code>[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ip link set dev enp0s3 promisc on
+ExecStart=/usr/sbin/ethtool -K enp0s3 gro off lro off</code></pre>
+          <p class="cfg-note">재부팅 후에도 무작위 모드와 GRO/LRO 끄기가 자동 적용되도록 서비스로 등록</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">4</span>
+            <span class="cfg-title">감시 실행 명령</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>sudo snort -c /usr/local/etc/snort/snort.lua \
+     -R /usr/local/etc/snort/rules/local.rules \
+     -i enp0s3 -A alert_fast -s 65535 -k none</code></pre>
+          <p class="cfg-note">-A alert_fast : 경고를 한 줄로 출력 / -k none : 가상환경 체크섬 오류 무시</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.147</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 2GB / CPU 2 / Disk 25GB</dd>
+                      <dt>버전</dt><dd>Snort 3.12.2.0 (DAQ 3.0.27, gperftools 2.13)</dd>
+                      <dt>감시 인터페이스</dt><dd>enp0s3 (promiscuous on, GRO/LRO off)</dd>
+                      <dt>HOME_NET</dt><dd>192.168.16.0/24</dd>
+                      <dt>공격 테스트</dt><dd>Kali Linux 192.168.16.53</dd>
+                  </dl>
+      </section>
+
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="zabbix">
+  <section class="detail-hero" style="--c: #2f6fed">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #2f6fed">모니터링</span>
+      <h1>Zabbix</h1>
+      <p class="role big">NMS (네트워크·시스템 모니터링)</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.163</code>
+        <code class="host-chip">zabbix.cloudy.internal</code>        <span class="access">접속 : http://192.168.16.163/zabbix</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="on" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">Zabbix는 감시할 서버에 에이전트를 한 번 등록하면 CPU·메모리·디스크·네트워크 같은 상태 값을 주기적으로 수집해 대시보드와 그래프로 보여 주는 NMS입니다. OSSEC이 &#039;보안 이벤트&#039;를 본다면 Zabbix는 &#039;서버 상태&#039;를 봅니다. Apache + PHP + MariaDB 위에 Zabbix 7.0 LTS를 설치하고, Zabbix 서버 자신과 DNS 서버를 모니터링합니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">서버 설정 /etc/zabbix/zabbix_server.conf (수정 부분)</span>
+            <span class="lang">ini</span>
+          </div>
+          <pre class="code"><code>DBName=my_zabbix_db
+DBUser=cloudy
+DBPassword=********</code></pre>
+          <p class="cfg-note">Zabbix 서버가 접속할 DB 정보 (비밀번호는 표시하지 않음). DBPassword의 P를 소문자로 입력한 오타를 수정</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">DNS 에이전트 /etc/zabbix/zabbix_agent2.conf (수정 부분)</span>
+            <span class="lang">ini</span>
+          </div>
+          <pre class="code"><code>Server=192.168.16.163
+ServerActive=192.168.16.163
+Hostname=dns</code></pre>
+          <p class="cfg-note">Server : 접속을 허용할 Zabbix 서버 / Hostname : 웹에서 등록한 호스트 이름과 동일해야 연결됨</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">방화벽 설정</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>sudo firewall-cmd --permanent --add-port=10051/tcp
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --reload</code></pre>
+          <p class="cfg-note">10051 : 에이전트 데이터 수신 / http : 웹 대시보드 접속</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.163</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 2GB / CPU 2 / Disk 25GB</dd>
+                      <dt>버전</dt><dd>Zabbix 7.0.31 LTS (Server, Frontend, Agent2)</dd>
+                      <dt>구성</dt><dd>Apache2 + PHP 8.3 + MariaDB (DB: my_zabbix_db)</dd>
+                      <dt>방화벽</dt><dd>firewalld : 10051/tcp, http 허용</dd>
+                      <dt>모니터링 대상</dt><dd>Zabbix server (127.0.0.1), dns (192.168.16.155:10050)</dd>
+                  </dl>
+      </section>
+
+            <section class="panel">
+        <h2 class="panel-title">연결 관계</h2>
+        <ul class="rel">
+                                <li><span class="dir in">← 받음</span> <a href="#dns">DNS</a> <code>192.168.16.155</code><small>Zabbix agent2 · CPU · 메모리 · 디스크 상태</small></li>
+                  </ul>
+      </section>
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="pmm">
+  <section class="detail-hero" style="--c: #2f6fed">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #2f6fed">모니터링</span>
+      <h1>PMM</h1>
+      <p class="role big">DB 모니터링</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.106</code>
+        <code class="host-chip">pmm.cloudy.internal</code>        <span class="access">접속 : https://192.168.16.106</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="on" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">PMM(Percona Monitoring and Management)은 MySQL·MariaDB 같은 데이터베이스의 쿼리 처리량(QPS), 접속 수, 버퍼 사용량 등을 수집해 그래프로 보여 줍니다. PMM 서버는 Docker 컨테이너로 실행하고, web-db 서버에 pmm-client를 설치해 MariaDB를 등록했습니다. 공격이 들어오면 QPS나 접속 수가 급증하는 변화를 확인할 수 있습니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">PMM 서버 실행 (Docker)</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>curl -fsSL https://www.percona.com/get/pmm | sudo /bin/bash
+sudo docker ps    # percona/pmm-server:3  Up (healthy)</code></pre>
+          <p class="cfg-note">Docker 설치 후 공식 스크립트로 pmm-server 컨테이너 실행</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">클라이언트 등록 (web-db에서 실행)</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>sudo percona-release enable pmm3-client
+sudo apt install -y pmm-client
+sudo pmm-admin config --server-insecure-tls \
+     --server-url=https://admin:********@192.168.16.106:443</code></pre>
+          <p class="cfg-note">web-db를 PMM 서버에 노드로 등록</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">MariaDB 모니터링 등록</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>-- MariaDB : 조회 권한만 가진 모니터링 계정
+CREATE USER &#039;cloudy&#039;@&#039;localhost&#039; IDENTIFIED BY &#039;********&#039; WITH MAX_USER_CONNECTIONS 10;
+GRANT SELECT, PROCESS, REPLICATION CLIENT, RELOAD ON *.* TO &#039;cloudy&#039;@&#039;localhost&#039;;
+
+sudo pmm-admin add mysql --username=cloudy --password=******** \
+     --host=localhost --port=3306 --query-source=slowlog MySQL-Primary</code></pre>
+          <p class="cfg-note">데이터 변경 권한 없이 조회 권한만 부여</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.106</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 4GB / CPU 2 / Disk 25GB</dd>
+                      <dt>버전</dt><dd>PMM 3.9.1 (Docker: percona/pmm-server:3)</dd>
+                      <dt>포트</dt><dd>443 → 컨테이너 8443</dd>
+                      <dt>모니터링 대상</dt><dd>web-db MariaDB (MySQL-Primary)</dd>
+                  </dl>
+      </section>
+
+            <section class="panel">
+        <h2 class="panel-title">연결 관계</h2>
+        <ul class="rel">
+                                <li><span class="dir in">← 받음</span> <a href="#web-db">web-db</a> <code>192.168.16.90</code><small>PMM client · MariaDB 성능 모니터링</small></li>
+                  </ul>
+      </section>
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="web-db">
+  <section class="detail-hero" style="--c: #1aa260">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #1aa260">서비스</span>
+      <h1>web-db</h1>
+      <p class="role big">웹 + DB 서버 (Victim)</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.90</code>
+        <code class="host-chip">web.cloudy.internal</code>        <span class="access">접속 : http://192.168.16.90</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="on" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">web-db는 Apache + PHP + MariaDB(LAMP)로 구성된 서비스 서버이자 공격 대상(Victim) 서버입니다. Wazuh 에이전트와 PMM 클라이언트가 설치되어 보안 이벤트와 DB 성능을 동시에 관제받습니다. 지금 보고 있는 이 현황 사이트도 web-db의 Apache가 /var/www/html 폴더의 HTML 파일로 제공합니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">웹 + DB 설치</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>sudo apt install -y apache2 mariadb-server php libapache2-mod-php php-mysql
+sudo systemctl enable --now apache2 mariadb</code></pre>
+          <p class="cfg-note">apache2 : 웹 서버 / mariadb-server : DB / libapache2-mod-php : Apache에서 PHP 실행 / php-mysql : PHP → DB 연결</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">고정 IP /etc/netplan/50-cloud-init.yaml</span>
+            <span class="lang">yaml</span>
+          </div>
+          <pre class="code"><code>network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.16.90/24
+      routes:
+        - to: default
+          via: 192.168.16.1
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]</code></pre>
+          <p class="cfg-note">모든 서버 동일한 방식으로 고정 (IP만 다름). cloud-init 네트워크 설정 비활성화로 재부팅 후에도 유지</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.90</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 2GB / CPU 2 / Disk 25GB</dd>
+                      <dt>구성</dt><dd>Apache2 + PHP + MariaDB (LAMP)</dd>
+                      <dt>관제 에이전트</dt><dd>Wazuh agent 4.9.2, PMM client 3.9.1</dd>
+                      <dt>이 사이트</dt><dd>/var/www/html (HTML + CSS, Apache2)</dd>
+                  </dl>
+      </section>
+
+            <section class="panel">
+        <h2 class="panel-title">연결 관계</h2>
+        <ul class="rel">
+                      <li><span class="dir out">보냄 →</span> <a href="#wazuh">Wazuh</a> <code>192.168.16.102</code><small>Wazuh agent · 보안 로그 · 위협 탐지</small></li>
+                      <li><span class="dir out">보냄 →</span> <a href="#pmm">PMM</a> <code>192.168.16.106</code><small>PMM client · MariaDB 성능 모니터링</small></li>
+                            </ul>
+      </section>
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="dns">
+  <section class="detail-hero" style="--c: #1aa260">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #1aa260">서비스</span>
+      <h1>DNS</h1>
+      <p class="role big">DNS 서버 (bind9)</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.155</code>
+        <code class="host-chip">dns.cloudy.internal</code>        <span class="access">접속 : nslookup &lt;이름&gt; 192.168.16.155</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="on" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">DNS 서버는 &#039;web.cloudy.internal의 IP가 뭐야?&#039;라는 질문에 IP를 알려 주는 서버입니다. bind9로 내부 전용 도메인 cloudy.internal을 만들고, 실습 서버들을 존 파일에 등록했습니다. 등록되지 않은 외부 이름(google.com 등)은 8.8.8.8로 넘겨서 찾아옵니다. OSSEC 에이전트와 Zabbix 에이전트가 설치되어 보안·상태를 함께 관제받습니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">존 파일 /etc/bind/db.cloudy.internal</span>
+            <span class="lang">zone</span>
+          </div>
+          <pre class="code"><code>$TTL 86400
+@       IN      SOA     ns.cloudy.internal. root.cloudy.internal. (
+                        2026093001      ; Serial
+                        3600            ; Refresh
+                        900             ; Retry
+                        604800          ; Expire
+                        86400 )         ; Negative Cache TTL
+
+@       IN      NS      ns.cloudy.internal.
+
+ns      IN      A       192.168.16.155
+dns     IN      A       192.168.16.155
+web     IN      A       192.168.16.90
+wazuh   IN      A       192.168.16.102
+pmm     IN      A       192.168.16.106
+ossec   IN      A       192.168.16.162
+zabbix  IN      A       192.168.16.163</code></pre>
+          <p class="cfg-note">SOA : 구역 기본 정보 / NS : 이 구역 담당 DNS 서버 / A : 이름 → IP. 이름 끝의 점(.)은 완전한 이름 표시</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">도메인 선언 /etc/bind/named.conf.local</span>
+            <span class="lang">conf</span>
+          </div>
+          <pre class="code"><code>zone &quot;cloudy.internal&quot; {
+        type master;
+        file &quot;/etc/bind/db.cloudy.internal&quot;;
+};</code></pre>
+          <p class="cfg-note">이 서버가 cloudy.internal의 원본(master) 전화번호부를 가진다고 선언</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">포워더 /etc/bind/named.conf.options (추가 부분)</span>
+            <span class="lang">conf</span>
+          </div>
+          <pre class="code"><code>forwarders {
+        8.8.8.8;
+        8.8.4.4;
+};
+forward only;</code></pre>
+          <p class="cfg-note">모르는 이름은 구글 DNS에 물어봄. 네트워크가 루트 서버 직접 조회를 막아 SERVFAIL이 나던 문제를 해결</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">4</span>
+            <span class="cfg-title">문법 검사 · 적용</span>
+            <span class="lang">bash</span>
+          </div>
+          <pre class="code"><code>sudo named-checkconf
+sudo named-checkzone cloudy.internal /etc/bind/db.cloudy.internal
+sudo systemctl restart named</code></pre>
+          <p class="cfg-note">named-checkzone 결과 : loaded serial 2026093001 / OK</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.155</code></dd>
+                      <dt>OS</dt><dd>Ubuntu Server 24.04 (minimized)</dd>
+                      <dt>사양</dt><dd>RAM 2GB / CPU 1 / Disk 20GB</dd>
+                      <dt>소프트웨어</dt><dd>bind9 (서비스명 named), 포트 53</dd>
+                      <dt>도메인</dt><dd>cloudy.internal (.internal = 내부망 전용 예약 도메인)</dd>
+                      <dt>포워더</dt><dd>8.8.8.8, 8.8.4.4 (forward only)</dd>
+                      <dt>관제 에이전트</dt><dd>OSSEC agent, Zabbix agent2</dd>
+                  </dl>
+      </section>
+
+            <section class="panel">
+        <h2 class="panel-title">연결 관계</h2>
+        <ul class="rel">
+                      <li><span class="dir out">보냄 →</span> <a href="#ossec">OSSEC</a> <code>192.168.16.162</code><small>OSSEC agent · 로그인 실패 · 파일 변경 탐지</small></li>
+                      <li><span class="dir out">보냄 →</span> <a href="#zabbix">Zabbix</a> <code>192.168.16.163</code><small>Zabbix agent2 · CPU · 메모리 · 디스크 상태</small></li>
+                            </ul>
+      </section>
+      
+    </aside>
+  </div>
+</div>
+<div class="page" id="pfsense">
+  <section class="detail-hero" style="--c: #c98a00">
+    <div class="wrap">
+      <a class="back" href="#home">← 전체 서버</a>
+      <span class="badge" style="--c: #c98a00">네트워크 · VPN</span>
+      <h1>pfSense</h1>
+      <p class="role big">방화벽 / Remote Access VPN</p>
+      <div class="id-row">
+        <code class="ip big">192.168.16.11</code>
+                <span class="access">접속 : http://192.168.16.11 (WebGUI)</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wrap tabs">
+          <a href="#wazuh" class="" style="--c: #e8613c">Wazuh</a>
+          <a href="#ossec" class="" style="--c: #e8613c">OSSEC</a>
+          <a href="#snort" class="" style="--c: #e8613c">Snort</a>
+          <a href="#zabbix" class="" style="--c: #2f6fed">Zabbix</a>
+          <a href="#pmm" class="" style="--c: #2f6fed">PMM</a>
+          <a href="#web-db" class="" style="--c: #1aa260">web-db</a>
+          <a href="#dns" class="" style="--c: #1aa260">DNS</a>
+          <a href="#pfsense" class="on" style="--c: #c98a00">pfSense</a>
+      </nav>
+
+  <div class="wrap detail-grid">
+    <div class="main-col">
+      <section class="panel">
+        <h2 class="panel-title">이 서버는 무엇을 하나요?</h2>
+        <p class="desc">pfSense는 FreeBSD 기반 방화벽·라우터 OS입니다. OpenVPN 서버를 구성해, 외부(원격지)에 있는 사용자가 인증서 + 계정으로 인증한 뒤 암호화 터널을 통해 내부 서버 대역(192.168.16.0/24)에 접속할 수 있도록 했습니다. 호스트 PC를 원격 사용자로 가정해 접속을 검증했습니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">핵심 설정</h2>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">1</span>
+            <span class="cfg-title">인증서 구성 (System &gt; Certificates)</span>
+            <span class="lang">text</span>
+          </div>
+          <pre class="code"><code>CA              : openVPN-Cloudy        (RSA 2048, SHA256, 3650일, self-signed)
+서버 인증서     : openVPN-ServerCloudy  (Server Certificate, CN=cloudytest.com)
+사용자 인증서   : cloudy-vpnuser        (User Certificate)</code></pre>
+          <p class="cfg-note">CA가 서버·사용자 인증서를 발급하고, 접속 시 서로의 인증서를 검증</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">2</span>
+            <span class="cfg-title">OpenVPN 서버 설정 (VPN &gt; OpenVPN &gt; Wizards)</span>
+            <span class="lang">text</span>
+          </div>
+          <pre class="code"><code>Authentication Backend : Local User Access
+Protocol / Interface   : UDP on IPv4 / WAN
+Local Port             : 1194
+IPv4 Tunnel Network    : 172.16.0.0/24
+Redirect IPv4 Gateway  : 사용 (모든 트래픽을 터널로)
+IPv4 Local Network     : 192.168.16.0/24
+Data Ciphers           : AES-256-GCM, AES-128-GCM, CHACHA20-POLY1305
+Firewall Rule / OpenVPN rule : 자동 생성</code></pre>
+          <p class="cfg-note">터널 대역은 실습망·LAN과 겹치지 않게 별도 지정</p>        </div>
+                <div class="cfg">
+          <div class="cfg-head">
+            <span class="cfg-no">3</span>
+            <span class="cfg-title">트러블슈팅 (System &gt; Routing &gt; Gateways)</span>
+            <span class="lang">text</span>
+          </div>
+          <pre class="code"><code>증상 : 패키지 설치 시 &#039;Another instance of pfSense-upgrade is running&#039;
+원인 : LAN 게이트웨이(10.10.10.1, 실제 없는 장비)를 기본 게이트웨이로 지정
+해결 : Default gateway IPv4  LANGW → WAN_DHCP</code></pre>
+          <p class="cfg-note">수정 후 업데이트 확인·Netgate 정보 조회도 정상화</p>        </div>
+              </section>
+    </div>
+
+    <aside class="side-col">
+      <section class="panel">
+        <h2 class="panel-title">기본 정보</h2>
+        <dl class="facts">
+          <dt>IP</dt><dd><code>192.168.16.11</code></dd>
+                      <dt>OS</dt><dd>pfSense CE 2.7.2 (FreeBSD 14)</dd>
+                      <dt>사양</dt><dd>RAM 2GB / CPU 3 / Disk 16GB (ZFS)</dd>
+                      <dt>WAN (em0)</dt><dd>192.168.16.11/24 (DHCP, 브리지)</dd>
+                      <dt>LAN (em1)</dt><dd>10.10.10.254/24 (내부 네트워크)</dd>
+                      <dt>VPN</dt><dd>OpenVPN, UDP 1194, Remote Access (SSL/TLS + User Auth)</dd>
+                      <dt>VPN 사용자</dt><dd>cloudy (사용자 인증서 cloudy-vpnuser)</dd>
+                  </dl>
+      </section>
+
+      
+    </aside>
+  </div>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <span>Cloudy Security Lab · 2026.09.29 ~ 2026.10.01</span>
+    <span>web-db (192.168.16.90) Apache2</span>
+  </div>
+</footer>
+</body>
+</html>

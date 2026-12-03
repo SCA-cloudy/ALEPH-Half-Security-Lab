@@ -1,0 +1,8 @@
+*.ova
+*.vdi
+*.vmdk
+*.key
+*.ovpn
+*.p12
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+! ESW3 (NM-16ESW) - Attacker-A(VLAN10), Attacker-B(VLAN30)
+vlan 10
+ name Network
+ exit
+vlan 20
+ name System
+ exit
+vlan 30
+ name Pentest
+ exit
+interface f1/0
+ switchport mode trunk
+interface f1/2
+ switchport mode access
+ switchport access vlan 10
+interface f1/3
+ switchport mode access
+ switchport access vlan 30

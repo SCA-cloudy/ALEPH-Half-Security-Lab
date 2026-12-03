@@ -1,0 +1,23 @@
+! R3 (Dynamips IOS Router) - 외부망 게이트웨이 (router-on-a-stick)
+interface s0/0
+ ip address 10.10.10.202 255.255.255.192
+ no shutdown
+interface f0/1
+ no shutdown
+interface f0/1.10
+ encapsulation dot1q 10
+ ip address 10.10.10.60 255.255.255.192
+interface f0/1.20
+ encapsulation dot1q 20
+ ip address 10.10.10.120 255.255.255.192
+interface f0/1.30
+ encapsulation dot1q 30
+ ip address 10.10.10.180 255.255.255.192
+router ospf 1
+ network 10.10.10.0 0.0.0.63 area 0
+ network 10.10.10.64 0.0.0.63 area 0
+ network 10.10.10.128 0.0.0.63 area 0
+ network 10.10.10.192 0.0.0.63 area 0
+line vty 0 4
+ password <PASSWORD>
+ login

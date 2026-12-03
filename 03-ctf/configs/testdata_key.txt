@@ -1,0 +1,4 @@
+# terratest.earth.local/testdata.txt — XOR 복호화의 "평문(= 키 복구용 재료)"
+# STEP 3 에서 msg3 과 XOR 하여 관리자 비밀번호 키를 복구
+
+According to radiometric dating estimation and other evidence, Earth formed over 4.5 billion years ago. Within the first billion years of Earth's history, life appeared in the oceans and began to affect Earth's atmosphere and surface, leading to the proliferation of anaerobic and, later, aerobic organisms. Some geological evidence indicates that life may have arisen as early as 4.1 billion years ago.

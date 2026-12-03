@@ -1,0 +1,9 @@
+<!-- /var/ossec/etc/ossec.conf  (OSSEC 서버 192.168.16.162, 수정한 부분) -->
+<!-- 5번 줄 -->
+    <email_notification>no</email_notification>
+
+<!-- 116~119번 줄 -->
+  <remote>
+    <connection>secure</connection>
+    <allowed-ips>192.168.16.0/24</allowed-ips>
+  </remote>

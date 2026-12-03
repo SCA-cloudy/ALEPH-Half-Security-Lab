@@ -1,0 +1,5 @@
+<!-- /var/ossec/etc/ossec.conf  (OSSEC 에이전트 = DNS 192.168.16.155, 수정한 부분) -->
+<ossec_config>
+  <client>
+    <server-ip>192.168.16.162</server-ip>
+  </client>

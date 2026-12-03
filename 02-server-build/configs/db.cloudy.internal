@@ -1,0 +1,18 @@
+; /etc/bind/db.cloudy.internal  (DNS 서버 bind9, 192.168.16.155)
+$TTL 86400
+@       IN      SOA     ns.cloudy.internal. root.cloudy.internal. (
+                        2026093001      ; Serial
+                        3600            ; Refresh
+                        900             ; Retry
+                        604800          ; Expire
+                        86400 )         ; Negative Cache TTL
+
+@       IN      NS      ns.cloudy.internal.
+
+ns      IN      A       192.168.16.155
+dns     IN      A       192.168.16.155
+web     IN      A       192.168.16.90
+wazuh   IN      A       192.168.16.102
+pmm     IN      A       192.168.16.106
+ossec   IN      A       192.168.16.162
+zabbix  IN      A       192.168.16.163

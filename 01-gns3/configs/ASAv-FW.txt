@@ -1,0 +1,44 @@
+! ASAv-FW - inside(100) / dmz(50) / outside(0)
+interface gi0/0
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+ nameif inside        ! security-level 100 (기본값)
+interface gi0/1
+ ip address 192.168.2.2 255.255.255.0
+ no shutdown
+ nameif dmz
+ security-level 50
+interface gi0/2
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+ nameif outside       ! security-level 0 (기본값)
+
+router ospf 1
+ network 192.168.1.0 255.255.255.0 area 0
+ network 192.168.2.0 255.255.255.0 area 0
+ network 192.168.3.0 255.255.255.0 area 0
+ log-adj-changes
+
+! ===== (1단계, 임시) 라우팅 검증용 - 검증 후 삭제함 =====
+access-list INSIDE-IN extended permit icmp any any
+access-group INSIDE-IN in interface inside
+access-list DMZ-IN extended permit icmp any any
+access-group DMZ-IN in interface dmz
+access-list OUTSIDE-IN extended permit icmp any any
+access-group OUTSIDE-IN in interface outside
+
+! ===== (2단계, 최종) Extended ACL 5개 규칙 =====
+! --- INSIDE ---
+access-list INSIDE-IN extended deny icmp host 192.168.10.1 host 10.10.10.2      ! Rule1
+access-list INSIDE-IN extended deny icmp host 192.168.10.1 host 192.168.2.1     ! Rule5
+access-list INSIDE-IN extended permit ip any any
+access-group INSIDE-IN in interface inside
+! --- DMZ ---
+access-list DMZ-IN extended deny tcp host 192.168.2.1 host 10.10.10.202 eq 23   ! Rule3
+access-list DMZ-IN extended permit ip any any
+access-group DMZ-IN in interface dmz
+! --- OUTSIDE ---
+access-list OUTSIDE-IN extended permit tcp host 10.10.10.202 host 192.168.1.1 eq 23  ! Rule2
+access-list OUTSIDE-IN extended deny icmp host 10.10.10.2 host 192.168.20.1     ! Rule4
+access-list OUTSIDE-IN extended permit icmp any any
+access-group OUTSIDE-IN in interface outside

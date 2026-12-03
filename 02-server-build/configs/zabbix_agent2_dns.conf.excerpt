@@ -1,0 +1,5 @@
+# /etc/zabbix/zabbix_agent2.conf  (DNS 192.168.16.155)
+# sudo grep -n -E "^Server=|^ServerActive=|^Hostname=" 결과
+82:Server=192.168.16.163
+137:ServerActive=192.168.16.163
+148:Hostname=dns

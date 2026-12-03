@@ -1,0 +1,5 @@
+// /etc/bind/named.conf.local  (DNS 192.168.16.155)
+zone "cloudy.internal" {
+        type master;
+        file "/etc/bind/db.cloudy.internal";
+};

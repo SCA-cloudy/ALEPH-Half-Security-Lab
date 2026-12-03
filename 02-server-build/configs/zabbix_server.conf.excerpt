@@ -1,0 +1,4 @@
+# /etc/zabbix/zabbix_server.conf  (Zabbix 192.168.16.163, sudo grep -n "^DB" 결과)
+105:DBName=my_zabbix_db
+121:DBUser=cloudy
+130:DBPassword=<PASSWORD>

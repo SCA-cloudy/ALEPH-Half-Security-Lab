@@ -1,0 +1,6 @@
+// /etc/bind/named.conf.options  (추가한 부분, :set nu 기준 21~25)
+        forwarders {
+                8.8.8.8;
+                8.8.4.4;
+        };
+        forward only;

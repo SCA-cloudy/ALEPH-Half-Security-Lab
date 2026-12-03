@@ -1,0 +1,13 @@
+! R2 (Dynamips IOS Router) - dmz 쪽 라우터
+interface f0/0
+ ip address 192.168.20.254 255.255.255.0
+ no shutdown
+interface f0/1
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+router ospf 1
+ network 192.168.2.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+line vty 0 4
+ password <PASSWORD>
+ login
