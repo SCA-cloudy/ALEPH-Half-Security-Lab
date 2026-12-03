@@ -1,6 +1,6 @@
 # 02. 서버 구축 및 연결
 
-> Half Security Lab 포트폴리오의 서버 파트입니다. ([레포 메인](../README.md))
+> Half Security Lab 프로젝트의 서버 구축 파트입니다. ([프로젝트 메인](../README.md))
 
 ## 목표
 
@@ -73,7 +73,7 @@ flowchart LR
 ├── scripts/    서버별 실제 실행 명령어 기록 (00 ~ 08)
 ├── images/     검증 캡처 23장
 ├── web/        web-db에 배포한 사이트 index.html
-└── reports/    제출 보고서(5p) + 보완 기술 보고서
+└── reports/    요약 보고서(5p) + 보완 기술 보고서
 ```
 
 > **scripts/ 안내** : 한 번에 실행하는 자동화 스크립트가 아니라, 실제로 입력한 명령어와 주요 출력(주석)을 순서대로 기록한 파일입니다.
@@ -1023,7 +1023,7 @@ sudo systemctl restart pmm-agent
 
 ### 7. Snort 서버 (NIDS, 임의 Rule 3개)
 
-Snort 3를 소스에서 빌드하고, 과제 요구에 따라 임의 Rule 3개를 작성해 IDS 모드(탐지·경고, 차단 없음)로 Kali 트래픽을 탐지했습니다.
+Snort 3를 소스에서 빌드하고, 임의 Rule 3개를 작성해 IDS 모드(탐지·경고, 차단 없음)로 Kali 트래픽을 탐지했습니다.
 
 `configs/local.rules`
 
@@ -1256,5 +1256,5 @@ sudo snort -c /usr/local/etc/snort/snort.lua -R /usr/local/etc/snort/rules/local
 
 ## 보고서
 
-- [제출본 (5p)](reports/server-build_report_submitted.pdf) : 과제 제출용 요약본
-- [보완 기술 보고서](reports/server-build_technical_report.pdf) : 제출본에서 분량 때문에 뺀 설정 파일, 트러블슈팅, 구축 근거를 보완한 버전
+- [요약본 (5p)](reports/server-build_report_summary.pdf) : 핵심만 정리한 요약 보고서
+- [보완 기술 보고서](reports/server-build_technical_report.pdf) : 요약본에서 분량 때문에 뺀 설정 파일, 트러블슈팅, 구축 근거를 보완한 버전

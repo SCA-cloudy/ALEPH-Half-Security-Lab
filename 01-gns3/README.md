@@ -264,5 +264,5 @@ ACL 적용 전/후 telnet 비교 (전: R3→R1 timeout / 후: R3→R1 허용, R2
 ├── configs/    # 장비별 최종 설정
 ├── scripts/    # 단계별 실제 입력 명령 (출력은 주석)
 ├── images/     # 검증 캡처 (01_xxx.jpg ...)
-└── reports/    # GNS3_ACL_Report.pdf(제출용 3p), GNS3_Lab_Detail_Report.pdf(상세)
+└── reports/    # GNS3_ACL_Report.pdf(요약 3p), GNS3_Lab_Detail_Report.pdf(상세)
 ```
