@@ -1,6 +1,6 @@
 # 03-CTF — Earth.ova (Boot2Root)
 
-> 작성자: 변준혁 · 실습 분류: CTF / 모의침투 · 대상: **Earth.ova** (TryHackMe 계열 Boot2Root 머신)
+> 작성자: 변준혁 · 실습 분류: CTF / 모의침투 · 대상: **Earth.ova** (VulnHub Boot2Root 머신)
 > 최종 결과: **root 권한 획득 + user/root 플래그 2개 확보**
 
 웹 정보 노출 → 취약한 자체 XOR 암호 → 관리자 포털 원격 명령 실행(RCE) → 입력 필터 우회 리버스 셸 → 커스텀 SUID 바이너리 분석으로 이어지는 **단계적 공격 사슬**을 실습한 기록이다. 각 단계는 "무엇을 보고 어떻게 판단했는지"를 함께 정리했다.
